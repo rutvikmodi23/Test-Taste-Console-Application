@@ -9,9 +9,16 @@ namespace Test_Taste_Console_Application.Utilities
 {
     public static class FileWriter
     {
-        public static void Write(string path, string content)
+        public static void Write(string path, string content, bool append = false)
         {
-            File.WriteAllText(path, content);
+            if (append)
+            {
+                File.AppendAllText(path, content);
+            }
+            else
+            {
+                File.WriteAllText(path, content);
+            }
         }
     }
 }

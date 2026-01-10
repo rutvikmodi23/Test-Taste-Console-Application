@@ -135,7 +135,8 @@ namespace Test_Taste_Console_Application.Domain.Services
 
             ConsoleWriter.CreateLine(columnSizesForMoons);
             ConsoleWriter.CreateEmptyLines(2);
-            
+
+            WriteMoons(moons);
             /*
                 This is an example of the output for the moon around the earth:
                 --------------------+--------------------+------------------------------+--------------------
@@ -198,11 +199,24 @@ namespace Test_Taste_Console_Application.Domain.Services
                 string line =
                     $"Planet: {planet.Id} | Avg Moon Temp: {planet.AverageMoonTemperature} K";
 
-                Console.WriteLine(line);
                 sb.AppendLine(line);
             }
 
             FileWriter.Write("output.txt", sb.ToString());
+        }
+
+        public void WriteMoons(IEnumerable<Moon> moons)
+        {
+            StringBuilder sb = new();
+            int i= 1;
+            foreach (var moon in moons)
+            {
+                string line =
+                    $"{i}  | Moon's Id: {CultureInfoUtility.TextInfo.ToTitleCase(moon.Id)} | Moon's Mass Exponent: {moon.MassExponent.ToString()}  | Moon's Mass Value: {moon.MassValue.ToString()}";
+                sb.AppendLine(line);
+                i++;
+            }
+            FileWriter.Write("output.txt", sb.ToString(), true);
         }
     }
 }
