@@ -18,6 +18,8 @@ namespace Test_Taste_Console_Application.Domain.DataTransferObjects
             get => Id;
             set => Id = value;
         }
+        [JsonProperty("avgTemp")]
+        public float AvgTemp { get; set; }
 
         //The path of the specific moon
         [JsonProperty("rel")] public string Rel { get; set; }
