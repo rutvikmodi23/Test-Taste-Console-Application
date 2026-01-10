@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using Test_Taste_Console_Application.Constants;
@@ -194,29 +195,64 @@ namespace Test_Taste_Console_Application.Domain.Services
         {
             StringBuilder sb = new();
 
-            foreach (var planet in planets)
-            {
-                string line =
-                    $"Planet: {planet.Id} | Avg Moon Temp: {planet.AverageMoonTemperature} K";
+            sb.AppendLine(
+                $"{OutputString.PlanetId}," +
+                $"{OutputString.PlanetMoonAverageGravity}");
 
-                sb.AppendLine(line);
+            if (!planets.Any())
+            {
+                sb.AppendLine(OutputString.NoPlanetsFound);
+            }
+            else
+            {
+                foreach (var planet in planets)
+                {
+                    sb.AppendLine(
+                        $"{planet.Id}," +
+                        $"{planet.AverageMoonTemperature}");
+                }
             }
 
-            FileWriter.Write("output.txt", sb.ToString());
+            FileWriter.Write(
+                PathName.AllPlanetsAndTheirAverageMoonTemperatureFile,
+                sb.ToString(),
+                append: false);
         }
 
         public void WriteMoons(IEnumerable<Moon> moons)
         {
             StringBuilder sb = new();
-            int i= 1;
-            foreach (var moon in moons)
+            int index = 1;
+
+            if (!moons.Any())
             {
-                string line =
-                    $"{i}  | Moon's Id: {CultureInfoUtility.TextInfo.ToTitleCase(moon.Id)} | Moon's Mass Exponent: {moon.MassExponent.ToString()}  | Moon's Mass Value: {moon.MassValue.ToString()}";
-                sb.AppendLine(line);
-                i++;
+                sb.AppendLine(OutputString.NoMoonsFound);
             }
-            FileWriter.Write("output.txt", sb.ToString(), true);
+            else
+            {
+                // CSV header (write once if needed)
+                sb.AppendLine(
+                    $"{OutputString.MoonNumber}," +
+                    $"{OutputString.MoonId}," +
+                    $"{OutputString.MoonMassExponent}," +
+                    $"{OutputString.MoonMassValue}");
+
+                foreach (var moon in moons)
+                {
+                    sb.AppendLine(
+                        $"{index}," +
+                        $"{CultureInfoUtility.TextInfo.ToTitleCase(moon.Id)}," +
+                        $"{moon.MassExponent.ToString(CultureInfo.InvariantCulture)}," +
+                        $"{moon.MassValue.ToString(CultureInfo.InvariantCulture)}");
+
+                    index++;
+                }
+            }
+
+            FileWriter.Write(
+                PathName.AllMoonsAndTheirMassFile,
+                sb.ToString(),
+                append: true);
         }
     }
 }
