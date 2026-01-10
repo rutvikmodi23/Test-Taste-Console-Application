@@ -26,7 +26,7 @@ namespace Test_Taste_Console_Application.Domain.Services
         public void OutputAllPlanetsAndTheirMoonsToConsole()
         {
             //The service gets all the planets from the API.
-            var planets = _planetService.GetAllPlanets().ToArray();
+            var planets = _planetService.GetAllPlanetsAsync().Result.ToArray();
 
             //If the planets aren't found, then the function stops and tells that to the user via the console.
             if (!planets.Any())
@@ -106,7 +106,7 @@ namespace Test_Taste_Console_Application.Domain.Services
         {
             Console.WriteLine("Loading data from Solar System API for moons");
             //The function works the same way as the PrintAllPlanetsAndTheirMoonsToConsole function. You can find more comments there.
-            var moons = _moonService.GetAllMoons().ToArray();
+            var moons = _moonService.GetAllMoonsAsync().Result.ToArray();
 
             Console.WriteLine("Writing results to console and file...");
             if (!moons.Any())
@@ -153,7 +153,7 @@ namespace Test_Taste_Console_Application.Domain.Services
         {
             Console.WriteLine("Loading data from Solar System API for planets and moons");
             //The function works the same way as the PrintAllPlanetsAndTheirMoonsToConsole function. You can find more comments there.
-            var planets = _planetService.GetAllPlanets().ToArray();
+            var planets = _planetService.GetAllPlanetsAsync().Result.ToArray();
 
             Console.WriteLine("Writing results to console and file...");
             if (!planets.Any())

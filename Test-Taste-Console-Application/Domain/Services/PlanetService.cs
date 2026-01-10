@@ -27,64 +27,62 @@ namespace Test_Taste_Console_Application.Domain.Services
             _httpClientService = httpClientService;
         }
 
-        public IEnumerable<Planet> GetAllPlanets()
+        public async Task<IEnumerable<Planet>> GetAllPlanetsAsync()
         {
             try
             {
-                var allPlanetsWithTheirMoons = new Collection<Planet>();
+                var planetsResult = new List<Planet>();
 
-                _httpClientService.Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", UriPath.GetApiKey);
+                _httpClientService.Client.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", UriPath.GetApiKey);
 
-                var response = _httpClientService.Client
-                    .GetAsync(UriPath.GetAllPlanetsWithMoonsQueryParameters)
-                    .Result;
+                var response = await _httpClientService.Client
+                    .GetAsync(UriPath.GetAllPlanetsWithMoonsQueryParameters);
 
-                //If the status code isn't 200-299, then the function returns an empty collection.
                 if (!response.IsSuccessStatusCode)
                 {
-                    Logger.Instance.Warn($"{LoggerMessage.GetRequestFailed}{response.StatusCode}");
-                    return allPlanetsWithTheirMoons;
+                    Logger.Instance.Warn(
+                        $"{LoggerMessage.GetRequestFailed}{response.StatusCode}");
+                    return planetsResult;
                 }
 
-                var content = response.Content.ReadAsStringAsync().Result;
-
-                //The JSON converter uses DTO's, that can be found in the DataTransferObjects folder, to deserialize the response content.
+                var content = await response.Content.ReadAsStringAsync();
                 var results = JsonConvert.DeserializeObject<JsonResult<PlanetDto>>(content);
 
-                //The JSON converter can return a null object. 
-                if (results == null) return allPlanetsWithTheirMoons;
+                if (results?.Bodies == null)
+                    return planetsResult;
 
                 Console.WriteLine("Processing planets and moons...");
 
-                //If the planet doesn't have any moons, then it isn't added to the collection.
-                foreach (var planet in results.Bodies)
+                foreach (var planetDto in results.Bodies)
                 {
-                    if (planet.Moons != null)
+                    if (planetDto.Moons != null && planetDto.Moons.Any())
                     {
-                        var newMoonsCollection = new Collection<MoonDto>();
-                        foreach (var moon in planet.Moons)
+                        var moonTasks = planetDto.Moons.Select(async moon =>
                         {
-                            var moonResponse = _httpClientService.Client
-                                .GetAsync(UriPath.GetMoonByIdQueryParameters + moon.URLId)
-                                .Result;
-                            var moonContent = moonResponse.Content.ReadAsStringAsync().Result;
-                            newMoonsCollection.Add(JsonConvert.DeserializeObject<MoonDto>(moonContent));
-                        }
-                        planet.Moons = newMoonsCollection;
+                            var moonResponse = await _httpClientService.Client
+                                .GetAsync(UriPath.GetMoonByIdQueryParameters + moon.URLId);
 
+                            var moonContent = await moonResponse.Content.ReadAsStringAsync();
+                            return JsonConvert.DeserializeObject<MoonDto>(moonContent);
+                        });
+
+                        var moonDtos = await Task.WhenAll(moonTasks);
+                        planetDto.Moons = new Collection<MoonDto>(moonDtos);
                     }
-                    allPlanetsWithTheirMoons.Add(new Planet(planet));
+
+                    planetsResult.Add(new Planet(planetDto));
                 }
 
-                return allPlanetsWithTheirMoons.ToArray();
-
+                return planetsResult;
             }
             catch (Exception ex)
             {
-                Logger.Instance.Error($"{ex.Message}");
-                return new Collection<Planet>();
+                Logger.Instance.Error(ex.ToString());
+                return Enumerable.Empty<Planet>();
             }
         }
+
         private static string RemoveDiacritics(string text)
         {
             var normalizedString = text.Normalize(NormalizationForm.FormD);

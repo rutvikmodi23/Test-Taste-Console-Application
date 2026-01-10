@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using Test_Taste_Console_Application.Constants;
@@ -24,44 +25,37 @@ namespace Test_Taste_Console_Application.Domain.Services
             _httpClientService = httpClientService;
         }
 
-        public IEnumerable<Moon> GetAllMoons()
+        public async Task<IEnumerable<Moon>> GetAllMoonsAsync()
         {
             try
             {
-                _httpClientService.Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", UriPath.GetApiKey);
+                _httpClientService.Client.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", UriPath.GetApiKey);
 
-                var response = _httpClientService.Client
-                    .GetAsync(UriPath.GetAllMoonsWithMassQueryParameters)
-                    .Result;
+                var response = await _httpClientService.Client
+                    .GetAsync(UriPath.GetAllMoonsWithMassQueryParameters);
 
-                //If the status code isn't 200-299, then the function returns an empty collection.
                 if (!response.IsSuccessStatusCode)
                 {
-                    Logger.Instance.Warn($"{LoggerMessage.GetRequestFailed}{response.StatusCode}");
-                    return new Collection<Moon>();
+                    Logger.Instance.Warn(
+                        $"{LoggerMessage.GetRequestFailed}{response.StatusCode}");
+                    return Enumerable.Empty<Moon>();
                 }
 
-                var content = response.Content.ReadAsStringAsync().Result;
-
-                //The JSON converter uses DTO's, that can be found in the DataTransferObjects folder, to deserialize the response content.
-                var allMoons = new Collection<Moon>();
+                var content = await response.Content.ReadAsStringAsync();
                 var results = JsonConvert.DeserializeObject<JsonResult<MoonDto>>(content);
 
-                //The JSON converter can return a null object. 
-                if (results == null) return new Collection<Moon>();
+                if (results?.Bodies == null)
+                    return Enumerable.Empty<Moon>();
 
                 Console.WriteLine("Processing moons...");
-                foreach (MoonDto moonDto in results.Bodies)
-                {
-                    allMoons.Add(new Moon(moonDto));
-                }
 
-                return allMoons;
+                return results.Bodies.Select(dto => new Moon(dto)).ToList();
             }
             catch (Exception ex)
             {
-                Logger.Instance.Error($"{ex.Message}");
-                return new Collection<Moon>();
+                Logger.Instance.Error(ex.ToString());
+                return Enumerable.Empty<Moon>();
             }
         }
     }
