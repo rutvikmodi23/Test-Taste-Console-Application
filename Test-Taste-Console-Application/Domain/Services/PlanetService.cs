@@ -33,7 +33,7 @@ namespace Test_Taste_Console_Application.Domain.Services
             {
                 var allPlanetsWithTheirMoons = new Collection<Planet>();
 
-                _httpClientService.Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "209fcdb3-25b6-4bed-9759-24dd6f225e7b");
+                _httpClientService.Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", UriPath.GetApiKey);
 
                 var response = _httpClientService.Client
                     .GetAsync(UriPath.GetAllPlanetsWithMoonsQueryParameters)

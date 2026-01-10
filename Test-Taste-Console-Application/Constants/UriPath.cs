@@ -12,5 +12,6 @@
                                                "?data=id,mass,massValue,massExponent,massValue&filter[]=aroundPlanet,gt,null";
 
         public const string GetMoonByIdQueryParameters = BodiesUri + "/";
+        public const string GetApiKey = "209fcdb3-25b6-4bed-9759-24dd6f225e7b";
     }
 }
