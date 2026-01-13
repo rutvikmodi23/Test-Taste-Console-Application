@@ -167,7 +167,7 @@ namespace Test_Taste_Console_Application.Domain.Services
                 return;
             }
 
-            var columnSizes = new[] { 20, 30 };
+            var columnSizes = new[] { 20, 40 };
             var columnLabels = new[]
             {
                 OutputString.PlanetId, OutputString.PlanetMoonAverageTemperature

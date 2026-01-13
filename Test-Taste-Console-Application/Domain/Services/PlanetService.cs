@@ -33,9 +33,6 @@ namespace Test_Taste_Console_Application.Domain.Services
             {
                 var planetsResult = new List<Planet>();
 
-                //_httpClientService.Client.DefaultRequestHeaders.Authorization =
-                //    new AuthenticationHeaderValue("Bearer", UriPath.GetApiKey);
-
                 var response = await _httpClientService.Client
                     .GetAsync(UriPath.GetAllPlanetsWithMoonsQueryParameters);
 

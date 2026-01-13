@@ -29,9 +29,6 @@ namespace Test_Taste_Console_Application.Domain.Services
         {
             try
             {
-                //_httpClientService.Client.DefaultRequestHeaders.Authorization =
-                //    new AuthenticationHeaderValue("Bearer", UriPath.GetApiKey);
-
                 var response = await _httpClientService.Client
                     .GetAsync(UriPath.GetAllMoonsWithMassQueryParameters);
 
