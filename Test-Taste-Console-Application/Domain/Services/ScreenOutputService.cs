@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using Test_Taste_Console_Application.Constants;
 using Test_Taste_Console_Application.Domain.Objects;
 using Test_Taste_Console_Application.Domain.Services.Interfaces;
@@ -23,10 +24,10 @@ namespace Test_Taste_Console_Application.Domain.Services
             _moonService = moonService;
         }
 
-        public void OutputAllPlanetsAndTheirMoonsToConsole()
+        public async Task OutputAllPlanetsAndTheirMoonsToConsole()
         {
             //The service gets all the planets from the API.
-            var planets = _planetService.GetAllPlanetsAsync().Result.ToArray();
+            var planets = (await _planetService.GetAllPlanetsAsync()).ToArray();
 
             //If the planets aren't found, then the function stops and tells that to the user via the console.
             if (!planets.Any())
@@ -102,13 +103,15 @@ namespace Test_Taste_Console_Application.Domain.Services
             }
         }
 
-        public void OutputAllMoonsAndTheirMassToConsole()
+        public async Task OutputAllMoonsAndTheirMassToConsole()
         {
             Console.WriteLine("Loading data from Solar System API for moons");
+            ConsoleWriter.CreateEmptyLines(1);
             //The function works the same way as the PrintAllPlanetsAndTheirMoonsToConsole function. You can find more comments there.
-            var moons = _moonService.GetAllMoonsAsync().Result.ToArray();
+            var moons = (await _moonService.GetAllMoonsAsync()).ToArray();
 
             Console.WriteLine("Writing results to console and file...");
+            ConsoleWriter.CreateEmptyLines(1);
             if (!moons.Any())
             {
                 Console.WriteLine(OutputString.NoMoonsFound);
@@ -149,13 +152,15 @@ namespace Test_Taste_Console_Application.Domain.Services
              */
         }
 
-        public void OutputAllPlanetsAndTheirAverageMoonGravityToConsole()
+        public async Task OutputAllPlanetsAndTheirAverageMoonGravityToConsole()
         {
             Console.WriteLine("Loading data from Solar System API for planets and moons");
+            ConsoleWriter.CreateEmptyLines(1);
             //The function works the same way as the PrintAllPlanetsAndTheirMoonsToConsole function. You can find more comments there.
-            var planets = _planetService.GetAllPlanetsAsync().Result.ToArray();
+            var planets = (await _planetService.GetAllPlanetsAsync()).ToArray();
 
             Console.WriteLine("Writing results to console and file...");
+            ConsoleWriter.CreateEmptyLines(1);
             if (!planets.Any())
             {
                 Console.WriteLine(OutputString.NoMoonsFound);
@@ -165,7 +170,7 @@ namespace Test_Taste_Console_Application.Domain.Services
             var columnSizes = new[] { 20, 30 };
             var columnLabels = new[]
             {
-                OutputString.PlanetId, OutputString.PlanetMoonAverageGravity
+                OutputString.PlanetId, OutputString.PlanetMoonAverageTemperature
             };
 
 
@@ -173,9 +178,12 @@ namespace Test_Taste_Console_Application.Domain.Services
 
             foreach (Planet planet in planets.Where(p => p.HasMoons()))
             {
-                Console.WriteLine(
-                    $"Planet: {planet.Id} | Avg Moon Temp: {planet.AverageMoonTemperature} K"
-                );
+                ConsoleWriter.CreateText(
+                        new[]
+                        {
+                            planet.Id, planet.AverageTemperature + " K"
+                        },
+                        columnSizes);
             }
 
             ConsoleWriter.CreateLine(columnSizes);
@@ -209,7 +217,7 @@ namespace Test_Taste_Console_Application.Domain.Services
                 {
                     sb.AppendLine(
                         $"{planet.Id}," +
-                        $"{planet.AverageMoonTemperature}");
+                        $"{planet.AverageTemperature} K");
                 }
             }
 

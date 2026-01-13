@@ -11,21 +11,13 @@ namespace Test_Taste_Console_Application.Domain.Objects
         public string Id { get; set; }
         public float SemiMajorAxis { get; set; }
         public ICollection<Moon> Moons { get; set; }
-        public float AverageMoonTemperature
-        {
-            get
-            {
-                if (Moons == null || Moons.Count == 0)
-                    return 0.0f;
-
-                return Moons.Average(m => m.AverageTemperature);
-            }
-        }
+        public float AverageTemperature { get; set; }
 
         public Planet(PlanetDto planetDto)
         {
             Id = planetDto.Id;
             SemiMajorAxis = planetDto.SemiMajorAxis;
+            AverageTemperature = planetDto.AvgTemp;
             Moons = new Collection<Moon>();
             if(planetDto.Moons != null)
             {

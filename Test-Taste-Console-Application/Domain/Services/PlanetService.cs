@@ -33,8 +33,8 @@ namespace Test_Taste_Console_Application.Domain.Services
             {
                 var planetsResult = new List<Planet>();
 
-                _httpClientService.Client.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", UriPath.GetApiKey);
+                //_httpClientService.Client.DefaultRequestHeaders.Authorization =
+                //    new AuthenticationHeaderValue("Bearer", UriPath.GetApiKey);
 
                 var response = await _httpClientService.Client
                     .GetAsync(UriPath.GetAllPlanetsWithMoonsQueryParameters);
@@ -53,6 +53,7 @@ namespace Test_Taste_Console_Application.Domain.Services
                     return planetsResult;
 
                 Console.WriteLine("Processing planets and moons...");
+                ConsoleWriter.CreateEmptyLines(1);
 
                 foreach (var planetDto in results.Bodies)
                 {

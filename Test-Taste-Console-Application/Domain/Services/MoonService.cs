@@ -29,8 +29,8 @@ namespace Test_Taste_Console_Application.Domain.Services
         {
             try
             {
-                _httpClientService.Client.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", UriPath.GetApiKey);
+                //_httpClientService.Client.DefaultRequestHeaders.Authorization =
+                //    new AuthenticationHeaderValue("Bearer", UriPath.GetApiKey);
 
                 var response = await _httpClientService.Client
                     .GetAsync(UriPath.GetAllMoonsWithMassQueryParameters);
@@ -49,6 +49,7 @@ namespace Test_Taste_Console_Application.Domain.Services
                     return Enumerable.Empty<Moon>();
 
                 Console.WriteLine("Processing moons...");
+                ConsoleWriter.CreateEmptyLines(1);
 
                 return results.Bodies.Select(dto => new Moon(dto)).ToList();
             }

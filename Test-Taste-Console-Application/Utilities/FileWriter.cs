@@ -26,6 +26,7 @@ namespace Test_Taste_Console_Application.Utilities
             }
 
             Console.WriteLine(OutputString.FileCreated + fullPath);
+            ConsoleWriter.CreateEmptyLines(1);
         }
     }
 }
